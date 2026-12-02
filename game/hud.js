@@ -122,22 +122,28 @@ function drawFinishBanner(ctx, position, raceTime, bestLap) {
   ctx.font = '900 54px system-ui, sans-serif';
   ctx.shadowColor = 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = 14;
-  // Title ABOVE the panel with a clear gap — it used to print across
-  // the panel's top edge.
+  // Title ABOVE the times pill with a clear gap — it used to print
+  // across the panel's top edge.
   ctx.fillText('FINISH — P' + position, 1280 / 2, 208);
   ctx.shadowBlur = 0;
-  // Panel LOW (y 430–560): the finished car sits mid-frame under the
-  // title, and the old panel (y 240–410) covered it. TIME / BEST LAP
-  // stay centred in the panel; the restart hint moved below it.
-  drawPanel(ctx, 1280 / 2 - 260, 430, 520, 130);
+  // Times on ONE compact pill in the empty water band (y 232–272)
+  // between the title and the road: the old 130-tall panel (y 430–560)
+  // sat on top of the container row and hid it behind 0.78-alpha fill.
+  // The pill covers nothing but dark water — containers, car, road,
+  // restart hint and badges all stay fully visible.
+  drawPanel(ctx, 1280 / 2 - 240, 232, 480, 40);
+  const t1 = 'TIME ' + formatRaceTime(raceTime);
+  const t2 = bestLap ? '   •   BEST LAP ' + formatRaceTime(bestLap) : '';
+  ctx.font = '700 20px system-ui, sans-serif';
+  const w1 = ctx.measureText(t1).width;
+  const w2 = ctx.measureText(t2).width;
+  const x0 = 1280 / 2 - (w1 + w2) / 2;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 24px system-ui, sans-serif';
-  ctx.fillText('TIME ' + formatRaceTime(raceTime), 1280 / 2, 485);
-  if (bestLap) {
-    ctx.fillStyle = '#ffd21f';
-    ctx.font = '700 20px system-ui, sans-serif';
-    ctx.fillText('BEST LAP ' + formatRaceTime(bestLap), 1280 / 2, 520);
-  }
+  ctx.fillText(t1, x0, 253);
+  ctx.fillStyle = '#ffd21f';
+  ctx.fillText(t2, x0 + w1, 253);
   ctx.restore();
 }
 
