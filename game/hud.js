@@ -107,9 +107,11 @@ function drawLapFlash(ctx, text, alpha) {
   ctx.font = '900 72px system-ui, sans-serif';
   ctx.shadowColor = 'rgba(0,0,0,0.7)';
   ctx.shadowBlur = 18;
-  // High on the frame: the T1 corner label sits mid-frame at the start,
-  // and the flash used to print straight over it.
-  ctx.fillText(text, 1280 / 2, 200);
+  // High on the frame, baseline y=150: clears the START / FINISH pill
+  // (top ~185) and the T1 corner label below it — the flash used to print
+  // straight over the pill's right end. Top HUD boxes end at y=108 and
+  // sit at the screen edges, so the centred flash never touches them.
+  ctx.fillText(text, 1280 / 2, 150);
   ctx.restore();
 }
 
@@ -124,14 +126,17 @@ function drawFinishBanner(ctx, position, raceTime, bestLap) {
   // the panel's top edge.
   ctx.fillText('FINISH — P' + position, 1280 / 2, 208);
   ctx.shadowBlur = 0;
-  drawPanel(ctx, 1280 / 2 - 260, 240, 520, 170);
+  // Panel LOW (y 430–560): the finished car sits mid-frame under the
+  // title, and the old panel (y 240–410) covered it. TIME / BEST LAP
+  // stay centred in the panel; the restart hint moved below it.
+  drawPanel(ctx, 1280 / 2 - 260, 430, 520, 130);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 24px system-ui, sans-serif';
-  ctx.fillText('TIME ' + formatRaceTime(raceTime), 1280 / 2, 330);
+  ctx.fillText('TIME ' + formatRaceTime(raceTime), 1280 / 2, 485);
   if (bestLap) {
     ctx.fillStyle = '#ffd21f';
     ctx.font = '700 20px system-ui, sans-serif';
-    ctx.fillText('BEST LAP ' + formatRaceTime(bestLap), 1280 / 2, 368);
+    ctx.fillText('BEST LAP ' + formatRaceTime(bestLap), 1280 / 2, 520);
   }
   ctx.restore();
 }
