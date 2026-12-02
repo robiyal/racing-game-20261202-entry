@@ -93,7 +93,10 @@ function makeGhostRecorder() {
 function ghostRecord(recorder, car, dt) {
   recorder.t += dt;
   if (recorder.t >= 0.1) {
-    recorder.t = 0;
+    // Keep the remainder, don't zero it: with dt = 1/60, six steps sum
+    // to 0.099999... < 0.1, so zeroing sampled every 7th step (8.6 Hz)
+    // and the ghost replayed ~15% fast. Subtracting keeps true 10 Hz.
+    recorder.t -= 0.1;
     recorder.samples.push({ x: car.x, y: car.y, a: car.angle, slip: car.slip });
   }
 }
