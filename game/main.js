@@ -162,6 +162,10 @@ function stepGame(dt) {
       game.bestLap = lapTime;
       if (game.mode === 'trial' && game.ghostRec) {
         game.bestGhost = { samples: game.ghostRec.samples.slice(), lapTime };
+        // The replay ghost is a separate reference: it only ever pointed
+        // at the best ghost from the START of the run, so a ghost recorded
+        // mid-run never appeared until this line was added.
+        game.ghost = game.bestGhost;
       }
     }
     game.ghostRec = makeGhostRecorder();
@@ -576,6 +580,17 @@ function runShots() {
     for (let i = 0; i < 40; i++) updateCamera();
     render();
     window.__gameReady = true;
+  } else if (SHOT === 'trial') {
+    // Time-trial probe shot (not one of the four submitted screenshots):
+    // solo run, autopilot-driven, 25 s of steps — lap 1 completes at
+    // ~11 s so the ghost records, and by 25 s the ghost of that best
+    // lap is replaying behind the player on lap 3.
+    startRace('trial');
+    for (const car of allCars()) initLapState(car);
+    for (let i = 0; i < 60 * 25; i++) stepGame(1 / 60);
+    for (let i = 0; i < 40; i++) updateCamera();
+    render();
+    window.__gameReady = true;
   }
 }
 
@@ -606,6 +621,8 @@ window.__gameState = function () {
     nitroCharges: game.nitro ? game.nitro.charges : 0,
     nitroMeter: game.nitro ? Math.round(game.nitro.meter) : 0,
     bestLap: game.bestLap,
+    ghostSamples: game.ghost ? game.ghost.samples.length : 0,
+    ghostLapTime: game.ghost ? Math.round(game.ghost.lapTime * 10) / 10 : null,
   };
 };
 
