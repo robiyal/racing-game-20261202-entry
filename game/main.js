@@ -421,7 +421,7 @@ function render() {
     const ghostSample = ghostAt(game.ghost, game.raceTime - game.lapStart);
     if (ghostSample) drawGhost(ctx, ghostSample, game.player.spec);
   }
-  const carScale = game.camera.zoom < 0.5 ? 1.5 : 1;
+  const carScale = game.camera.zoom < 0.5 ? 2.0 : 1;
   for (const car of allCars()) drawCar(ctx, car, carScale);
   Effects.drawSmoke(ctx, game.effects);
   ctx.restore();
@@ -441,7 +441,7 @@ function render() {
   }
   if (game.state === 'finished') {
     Hud.drawFinishBanner(ctx, racePosition(), game.player.finishTime, game.bestLap);
-    // Restart hint under the lowered results panel, on its own dark pill
+    // Restart hint on its own dark pill, over the water below the road
     // — it used to print straight over the container row and was hard
     // to read.
     ctx.save();
