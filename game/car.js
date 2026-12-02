@@ -115,13 +115,17 @@ function speedKmh(car) {
 // wedge = pointed nose + spoiler, boxy = flat van nose, sleek = long nose,
 // compact = short round body. Windshield + headlights read as a car, not a
 // blob, at 300 px.
-function drawCar(ctx, car) {
+function drawCar(ctx, car, scale) {
   const spec = car.spec;
   ctx.save();
   const jx = car.rumble ? (Math.random() - 0.5) * car.rumble : 0;
   const jy = car.rumble ? (Math.random() - 0.5) * car.rumble : 0;
   ctx.translate(car.x + jx, car.y + jy);
   ctx.rotate(car.angle + car.slip);
+  // Overview shots (camera zoom < 0.5) draw cars 1.5x: at zoom 0.4 a
+  // 46 px car is a 12 px dot — 1.5x makes it a readable car shape
+  // without moving the track. Normal play (zoom 0.92–1.0) is untouched.
+  if (scale && scale !== 1) ctx.scale(scale, scale);
   // Soft shadow under the car.
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.beginPath();
