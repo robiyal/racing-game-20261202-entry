@@ -421,7 +421,8 @@ function render() {
     const ghostSample = ghostAt(game.ghost, game.raceTime - game.lapStart);
     if (ghostSample) drawGhost(ctx, ghostSample, game.player.spec);
   }
-  for (const car of allCars()) drawCar(ctx, car);
+  const carScale = game.camera.zoom < 0.5 ? 1.5 : 1;
+  for (const car of allCars()) drawCar(ctx, car, carScale);
   Effects.drawSmoke(ctx, game.effects);
   ctx.restore();
 
@@ -440,17 +441,18 @@ function render() {
   }
   if (game.state === 'finished') {
     Hud.drawFinishBanner(ctx, racePosition(), game.player.finishTime, game.bestLap);
-    // Restart hint under the banner, on its own dark pill — it used to
-    // print straight over the container row and was hard to read.
+    // Restart hint under the lowered results panel, on its own dark pill
+    // — it used to print straight over the container row and was hard
+    // to read.
     ctx.save();
     ctx.fillStyle = 'rgba(5,10,16,0.85)';
     ctx.beginPath();
-    ctx.roundRect(VIEW_W / 2 - 330, 540, 660, 36, 10);
+    ctx.roundRect(VIEW_W / 2 - 330, 575, 660, 36, 10);
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '400 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Press R or Enter to race again — 1 for RACE, 2 for TIME TRIAL', VIEW_W / 2, 564);
+    ctx.fillText('Press R or Enter to race again — 1 for RACE, 2 for TIME TRIAL', VIEW_W / 2, 599);
     ctx.restore();
   }
 }
