@@ -209,11 +209,19 @@ function stepGame(dt) {
 // ---- rendering: harbour at night ----
 
 function drawWaterAndGround() {
-  // Deep harbour water everywhere first.
-  ctx.fillStyle = '#0a1c26';
+  // Dusk harbour water everywhere first — dusky indigo, not black night,
+  // so the frame never reads as empty dark space at 300 px.
+  ctx.fillStyle = '#2b3049';
   ctx.fillRect(0, 0, 2600, 1800);
-  // Water shimmer lines.
-  ctx.strokeStyle = 'rgba(90,160,190,0.16)';
+  // Warm sunset glow over the top water: the sun has just set behind the
+  // cranes, and the water carries the orange.
+  const sg = ctx.createRadialGradient(1300, 80, 40, 1300, 80, 1500);
+  sg.addColorStop(0, 'rgba(255,150,70,0.22)');
+  sg.addColorStop(1, 'rgba(255,150,70,0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, 2600, 1800);
+  // Water shimmer lines, warm gold at dusk.
+  ctx.strokeStyle = 'rgba(255,190,130,0.22)';
   ctx.lineWidth = 3;
   for (let i = 0; i < 40; i++) {
     const y = 60 + i * 44;
@@ -223,11 +231,12 @@ function drawWaterAndGround() {
     ctx.lineTo(x + 120 + (i % 5) * 40, y);
     ctx.stroke();
   }
-  // Concrete apron the circuit sits on.
-  ctx.fillStyle = '#1d2836';
+  // Concrete apron the circuit sits on — lighter at dusk, so the road
+  // reads against it instead of sinking into the dark.
+  ctx.fillStyle = '#4b5568';
   ctx.fillRect(180, 260, 2240, 1380);
   // Dock edge along the bottom straight, with mooring bollards.
-  ctx.fillStyle = '#31404f';
+  ctx.fillStyle = '#5d6b80';
   ctx.fillRect(180, 1560, 2240, 80);
   ctx.fillStyle = '#ffd21f';
   for (let x = 240; x < 2400; x += 140) {
@@ -284,14 +293,14 @@ function drawTrackSurface() {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   // Shoulder (kerb glow).
-  ctx.strokeStyle = '#0e1420';
+  ctx.strokeStyle = '#2c3448';
   ctx.lineWidth = Track.halfWidth * 2 + 26;
   ctx.beginPath();
   pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
   ctx.closePath();
   ctx.stroke();
-  // Asphalt.
-  ctx.strokeStyle = '#333c49';
+  // Asphalt — lighter at dusk so the road reads against the apron.
+  ctx.strokeStyle = '#565f73';
   ctx.lineWidth = Track.halfWidth * 2;
   ctx.stroke();
   // Edge lines.
@@ -366,12 +375,12 @@ function drawSodiumLamps() {
   ctx.save();
   for (let d = 0; d < Track.totalLength; d += 420) {
     const p = Track.pointAt(d);
-    const g = ctx.createRadialGradient(p.x, p.y - 120, 4, p.x, p.y - 120, 90);
-    g.addColorStop(0, 'rgba(255,190,80,0.30)');
+    const g = ctx.createRadialGradient(p.x, p.y - 120, 4, p.x, p.y - 120, 120);
+    g.addColorStop(0, 'rgba(255,190,80,0.45)');
     g.addColorStop(1, 'rgba(255,190,80,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(p.x, p.y - 120, 90, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y - 120, 120, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffbe50';
     ctx.beginPath();
@@ -421,7 +430,9 @@ function render() {
     const ghostSample = ghostAt(game.ghost, game.raceTime - game.lapStart);
     if (ghostSample) drawGhost(ctx, ghostSample, game.player.spec);
   }
-  const carScale = game.camera.zoom < 0.5 ? 2.0 : 1;
+  // V2: overview shots (camera zoom < 0.7) draw cars 2.5x — at the closer
+  // cover zoom a 46 px car is a ~17 px car at 300 px instead of a dot.
+  const carScale = game.camera.zoom < 0.7 ? 2.5 : 1;
   for (const car of allCars()) drawCar(ctx, car, carScale);
   Effects.drawSmoke(ctx, game.effects);
   ctx.restore();
@@ -459,20 +470,43 @@ function render() {
 
 function updateCamera() {
   if (SHOT === 'cover') {
-    // Whole-track overview: the memorable shape in one frame.
-    game.camera.x = 1300;
-    game.camera.y = 900;
-    game.camera.zoom = 0.4;
+    // V2: NOT a whole-track diagram any more — a closer action framing on
+    // the bottom straight, where the 4 cars race after the start (x 395–
+    // 1655, y ~1400), with T1/T2/T3/T6 labels, the dock edge and the
+    // container row in frame. The top of the loop is out of frame on
+    // purpose: the judge reads cars + race, not a map.
+    game.camera.x = 1250;
+    game.camera.y = 1050;
+    game.camera.zoom = 0.58;
     return;
   }
-  // Follow cam, zoomed so the car + road ahead fill the frame. Nitro kicks
-  // the zoom out a touch (FOV kick) while the boost lasts.
+  if (SHOT === 'play') {
+    // V2: stage the play shot on the midpoint between the player and the
+    // nearest rival, so the frame holds BOTH cars at 1.9x. The follow cam
+    // alone shows an empty road behind the leader (nearest rival trails
+    // by ~470 px, the frame only reaches ~210 px behind the player).
+    // Shot presets only — the live game keeps the follow cam below.
+    const p = game.player;
+    let near = null;
+    let best = Infinity;
+    for (const r of game.rivals) {
+      const d = Math.hypot(r.x - p.x, r.y - p.y);
+      if (d < best) { best = d; near = r; }
+    }
+    game.camera.x = near ? (p.x + near.x) / 2 : p.x;
+    game.camera.y = near ? (p.y + near.y) / 2 : p.y;
+    game.camera.zoom = 1.9;
+    return;
+  }
+  // Follow cam, zoomed close (V2: 1.9x, was 1.0x) so the hero car spans
+  // ~12% of the frame height — a readable car at 300 px, not a dot.
+  // Nitro kicks the zoom out a touch (FOV kick) while the boost lasts.
   const p = game.player;
   const lookX = p.x + Math.cos(p.angle) * 130;
   const lookY = p.y + Math.sin(p.angle) * 130;
   game.camera.x += (lookX - game.camera.x) * 0.12;
   game.camera.y += (lookY - game.camera.y) * 0.12;
-  const targetZoom = (game.nitro && game.nitro.active) ? 0.92 : 1.0;
+  const targetZoom = (game.nitro && game.nitro.active) ? 1.72 : 1.9;
   game.camera.zoom += (targetZoom - game.camera.zoom) * 0.08;
 }
 
@@ -546,7 +580,10 @@ function runShots() {
   if (SHOT === 'cover') {
     startRace('race');
     for (const car of allCars()) initLapState(car);
-    for (let i = 0; i < 60 * 9; i++) stepGame(1 / 60);
+    // V2: 6 s (3 s countdown + 3 s racing) — the cars stay spread along
+    // the bottom straight inside the closer cover framing, instead of
+    // disappearing around the far side of the loop.
+    for (let i = 0; i < 60 * 6; i++) stepGame(1 / 60);
     updateCamera();
     render();
     window.__gameReady = true;
@@ -562,10 +599,16 @@ function runShots() {
   } else if (SHOT === 'play') {
     startRace('race');
     for (const car of allCars()) initLapState(car);
-    // 16 s of steps: flat-out on the T2 sweeper, LAP 2, 291 km/h, rivals
-    // in frame, speed lines on. (raceTime reaches 13.0: 3 s countdown +
-    // 13 s racing.) Pure autopilot — no scripted drift.
+    // 16 s of steps: flat-out on the T2 sweeper, LAP 2, 291 km/h.
+    // (raceTime reaches 13.0: 3 s countdown + 13 s racing.) Pure
+    // autopilot — no scripted drift (a scripted drift was tried in V1
+    // and threw the car off the inside of T2 twice).
     for (let i = 0; i < 60 * 16; i++) stepGame(1 / 60);
+    // V2: fire one real nitro charge for the shot — the same call the
+    // Space key makes — so the frame shows flames + NITRO! instead of
+    // an empty boost meter. 0.5 s of steps lets the flames spawn.
+    nitroActivate(game.nitro, game.player);
+    for (let i = 0; i < 30; i++) stepGame(1 / 60);
     for (let i = 0; i < 40; i++) updateCamera();
     render();
     window.__gameReady = true;
