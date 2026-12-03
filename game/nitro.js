@@ -31,7 +31,8 @@ function nitroDrift(nitro, dt) {
 }
 
 // Space, with a charge left and the car already moving. Returns true when
-// the boost fires.
+// the boost fires. Boost: +180 px/s for 1.6 s, FOV kick (camera zoom
+// 1.9 -> 1.72 briefly), steering authority -25% during boost.
 function nitroActivate(nitro, car) {
   if (nitro.charges <= 0) return false;
   if (nitro.boostLeft > 0) return false;
@@ -56,12 +57,13 @@ function nitroStep(nitro, dt, effects, car) {
 // Nitro meter + charge pips, bottom-left of the screen.
 function drawNitroMeter(ctx, nitro) {
   ctx.save();
-  // Panel.
+  // Panel — V2: 8 px taller so the label clears the charge pips (the
+  // 14 px label bottom used to sit 5 px inside the first pip's top).
   ctx.fillStyle = 'rgba(6,12,20,0.78)';
   ctx.strokeStyle = 'rgba(255,210,31,0.85)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(18, 720 - 92, 240, 76, 10);
+  ctx.roundRect(18, 720 - 96, 240, 84, 10);
   ctx.fill();
   ctx.stroke();
   // Charge pips.
@@ -83,6 +85,6 @@ function drawNitroMeter(ctx, nitro) {
   ctx.font = '700 14px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('NITRO — drift to refill', 36, 720 - 82);
+  ctx.fillText('NITRO — drift to refill', 36, 720 - 90);
   ctx.restore();
 }
