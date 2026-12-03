@@ -24,7 +24,7 @@ function menuButtons() {
 
 function drawMenu(ctx) {
   ctx.save();
-  ctx.fillStyle = '#0a1c26';
+  ctx.fillStyle = '#2b3049'; // dusk water, matches the V2 race palette
   ctx.fillRect(0, 0, 1280, 720);
   // Harbour glow band.
   const g = ctx.createLinearGradient(0, 0, 0, 720);
@@ -66,7 +66,7 @@ function drawMenu(ctx) {
 
 function drawHowTo(ctx) {
   ctx.save();
-  ctx.fillStyle = '#0a1c26';
+  ctx.fillStyle = '#2b3049'; // dusk water, matches the V2 race palette
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd21f';
