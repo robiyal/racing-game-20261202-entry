@@ -66,10 +66,10 @@ function drawPositionBadge(ctx, position, totalCars, raceTime) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#ffd21f';
-  ctx.font = '900 30px system-ui, sans-serif';
+  ctx.font = '900 34px system-ui, sans-serif';
   ctx.fillText('P' + position + ' / ' + totalCars, 1280 / 2, 720 - 72);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.font = '700 17px system-ui, sans-serif';
   ctx.fillText(formatRaceTime(raceTime), 1280 / 2, 720 - 40);
   ctx.restore();
 }
@@ -147,19 +147,28 @@ function drawFinishBanner(ctx, position, raceTime, bestLap) {
   ctx.restore();
 }
 
-// Small track outline with dots for every car, bottom-right.
+// V2: bigger, brighter minimap — the V1 one read as a dark empty box at
+// 300 px. Lighter panel, thicker track line, bigger car dots.
 function drawMinimap(ctx, cars) {
-  const mw = 190;
-  const mh = 132;
+  const mw = 210;
+  const mh = 146;
   const x0 = 1280 - mw - 18;
   const y0 = 720 - mh - 18;
   const scale = Math.min(mw / 2600, mh / 1800);
-  drawPanel(ctx, x0 - 8, y0 - 8, mw + 16, mh + 16);
+  ctx.save();
+  ctx.fillStyle = 'rgba(30,42,64,0.92)';
+  ctx.strokeStyle = 'rgba(255,210,31,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x0 - 8, y0 - 8, mw + 16, mh + 16, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
   ctx.save();
   ctx.translate(x0, y0);
   ctx.scale(scale, scale);
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-  ctx.lineWidth = 14;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 22;
   ctx.lineJoin = 'round';
   ctx.beginPath();
   Track.points.forEach((p, i) => {
@@ -170,10 +179,10 @@ function drawMinimap(ctx, cars) {
   for (const car of cars) {
     ctx.fillStyle = car.spec.body;
     ctx.beginPath();
-    ctx.arc(car.x, car.y, 26, 0, Math.PI * 2);
+    ctx.arc(car.x, car.y, 40, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#000';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 8;
     ctx.stroke();
   }
   ctx.restore();
@@ -190,6 +199,12 @@ function drawFinishLabel(ctx, view) {
       my - 130 < view.y0 + 40 || my - 130 > view.y1 - 40)) return;
   ctx.save();
   ctx.translate(mx, my - 130);
+  // V2: constant screen size — at follow zoom 1.9x the world-size label
+  // would print 540 px wide and dominate the frame; zoomed out (cover)
+  // it keeps its world size and shrinks with the overview, as before.
+  const zoom = view ? 1280 / (view.x1 - view.x0) : 1;
+  const s = zoom > 1 ? 1 / zoom : 1;
+  ctx.scale(s, s);
   ctx.fillStyle = 'rgba(6,12,20,0.85)';
   ctx.fillRect(-150, -26, 300, 44);
   ctx.strokeStyle = '#ffd21f';
