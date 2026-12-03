@@ -133,7 +133,7 @@ function drawWaterSparkle(ctx, time) {
     const x = 260 + ((i * 173) % 2100);
     const y = 1640 + ((i * 61) % 120);
     const tw = 0.5 + 0.5 * Math.sin(time * 2.2 + i * 1.7);
-    ctx.fillStyle = 'rgba(140,210,235,' + (0.10 + 0.22 * tw).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(255,196,130,' + (0.16 + 0.28 * tw).toFixed(3) + ')';
     ctx.fillRect(x, y, 26, 3);
   }
   ctx.restore();
